@@ -75,6 +75,8 @@ export function PaymentLedger({
       ) : null}
       <form
         className="payment-filters"
+        aria-label="Filters"
+        aria-busy={busy}
         onSubmit={(e) => {
           e.preventDefault();
           if (busy) return;
@@ -108,6 +110,7 @@ export function PaymentLedger({
         <label>
           Search receipts
           <input
+            type="search"
             aria-label={compact ? "Search member receipts" : "Search receipts"}
             value={q}
             disabled={busy}
@@ -172,6 +175,32 @@ export function PaymentLedger({
           Search receipts
         </button>
       </form>
+      {q ||
+      query.from ||
+      query.to ||
+      query.branchId ||
+      query.method !== "all" ? (
+        <div className="filter-feedback">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setQ("");
+              load({
+                ...query,
+                q: "",
+                from: undefined,
+                to: undefined,
+                branchId: undefined,
+                method: "all",
+                page: 1,
+              });
+            }}
+          >
+            Reset receipt filters
+          </button>
+        </div>
+      ) : null}
       {error ? (
         <>
           <p role="alert" className="settings-error">

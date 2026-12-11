@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
+import { workspaceHref, workspaceItems } from "./workspace-navigation";
 import { BrandMark } from "./brand";
 import { Drawer } from "./ui/primitives";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -106,54 +107,12 @@ export function AppSidebar({
   const collapsed = useSyncExternalStore(subscribe, snapshot, () => false),
     hydrated = useHydrated(),
     [mobile, setMobile] = useState(false);
-  const items = [
-    { name: "Workspace", page: "workspace", href: "/workspace" },
-    ...(canReadBilling
-      ? [{ name: "Dashboard", page: "dashboard", href: "/dashboard" }]
-      : []),
-    ...(canManageMembers
-      ? [{ name: "Members", page: "members", href: "/members" }]
-      : []),
-    ...(canManageMembers ||
-    canManageSettings ||
-    (!canReadBilling && !canReadPlans)
-      ? [{ name: "Classes", page: "classes", href: "/classes" }]
-      : []),
-    ...(canManageMembers ||
-    canManageSettings ||
-    (!canReadBilling && !canReadPlans)
-      ? [{ name: "Trainers", page: "trainers", href: "/trainers" }]
-      : []),
-    ...(canReadPlans ? [{ name: "Plans", page: "plans", href: "/plans" }] : []),
-    ...(canManageMembers
-      ? [{ name: "Attendance", page: "attendance", href: "/attendance" }]
-      : []),
-    ...(canReadBilling
-      ? [{ name: "Payments", page: "payments", href: "/payments" }]
-      : []),
-    ...(canManageFees
-      ? [{ name: "Member fees", page: "member-fees", href: "/member-fees" }]
-      : []),
-    ...(canManageSettings || (canReadBilling && !canManageMembers)
-      ? [
-          { name: "Expenses", page: "expenses", href: "/expenses" },
-          { name: "Employees", page: "employees", href: "/employees" },
-        ]
-      : []),
-    ...(canManageSettings || (canReadBilling && !canManageMembers)
-      ? [{ name: "Reports", page: "reports", href: "/reports" }]
-      : []),
-    ...(canManageMembers
-      ? [{ name: "Enquiries", page: "enquiries", href: "/enquiries" }]
-      : []),
-  ];
+  const items = workspaceItems({
+    canManageFees, canManageSettings, canManageMembers, canReadPlans, canReadBilling,
+  });
   const selection = useSearchParams();
-  const href = (path: string) => {
-    const query = new URLSearchParams({ organizationId: organization.id });
-    const branch = selection.get("branchId");
-    if (branch) query.set("branchId", branch);
-    return path + "?" + query.toString();
-  };
+  const href = (path: string) =>
+    workspaceHref(path, organization.id, selection.get("branchId"));
   const primary = items.filter((i) =>
     ["dashboard", "members", "attendance", "payments"].includes(i.page),
   );
@@ -167,7 +126,6 @@ export function AppSidebar({
             <Link
               key={i.name}
               href={href(i.href)}
-              prefetch={true}
               onNavigate={() => setMobile(false)}
               aria-label={i.name}
               aria-current={active === i.page ? "page" : undefined}
@@ -198,7 +156,6 @@ export function AppSidebar({
     <div className="app-nav-settings">
       <Link
         href={href("/settings")}
-        prefetch={true}
         onNavigate={() => setMobile(false)}
         aria-label="Settings"
         title={collapsed ? "Settings" : undefined}
@@ -266,8 +223,7 @@ export function AppSidebar({
           <Link
             key={item.page}
             href={href(item.href)}
-            prefetch={true}
-            aria-label={item.name}
+                aria-label={item.name}
             aria-current={active === item.page ? "page" : undefined}
             onNavigate={() => setMobile(false)}
           >

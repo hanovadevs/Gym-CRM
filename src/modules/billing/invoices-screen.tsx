@@ -391,6 +391,8 @@ export function InvoicesScreen({
           </div>
           <form
             className="invoice-filters"
+            aria-label="Filters"
+            aria-busy={busy}
             onSubmit={(e) => {
               e.preventDefault();
               load({ ...lastQuery.current, q, page: 1 });
@@ -399,6 +401,7 @@ export function InvoicesScreen({
             <label>
               Search invoices
               <input
+                type="search"
                 value={q}
                 maxLength={100}
                 onChange={(e) => setQ(e.target.value)}
@@ -480,6 +483,32 @@ export function InvoicesScreen({
               Search
             </button>
           </form>
+          {q ||
+          data.query.from ||
+          data.query.to ||
+          data.query.branchId ||
+          data.query.sort !== "newest" ? (
+            <div className="filter-feedback">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setQ("");
+                  load({
+                    ...lastQuery.current,
+                    q: "",
+                    from: undefined,
+                    to: undefined,
+                    branchId: undefined,
+                    sort: "newest",
+                    page: 1,
+                  });
+                }}
+              >
+                Reset invoice filters
+              </button>
+            </div>
+          ) : null}
           {data.query.memberId ? (
             <p className="support">
               Showing invoices for this member.{" "}

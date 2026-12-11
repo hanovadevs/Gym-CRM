@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { WorkspaceFrame } from "@/components/workspace-frame";
 import { Drawer, Table, Pill } from "@/components/ui/primitives";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -121,7 +121,7 @@ export function EmployeesScreen({ initial }: { initial: PayrollData }) {
             title="Employee directory"
             help="Employee records are separate from staff access. Optionally link a trainer profile; this creates no sign-in account. Salary details are restricted to owners, managers and accountants."
           />
-          <Form action="/employees" className="trainer-filters">
+          <FilterForm action="/employees" className="trainer-filters">
             <input
               type="hidden"
               name="organizationId"
@@ -152,7 +152,7 @@ export function EmployeesScreen({ initial }: { initial: PayrollData }) {
               </select>
             </label>
             <button type="submit">Search</button>
-          </Form>
+          </FilterForm>
           <Table caption="Gym employees">
             <thead>
               <tr>

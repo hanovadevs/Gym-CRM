@@ -1,9 +1,10 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import Link from "next/link";
 import { WorkspaceFrame } from "@/components/workspace-frame";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Table } from "@/components/ui/primitives";
+import { todayInZone } from "@/modules/plans/format";
 import { exactMoney } from "@/modules/billing/format";
 import type { ReportsData } from "./service";
 import styles from "./styles.module.css";
@@ -14,6 +15,9 @@ export function ReportsScreen({
   data: ReportsData;
   print: boolean;
 }) {
+  const today = todayInZone(d.organization.timeZone, new Date(d.generatedAt));
+  const weekStart = new Date(today + "T12:00:00Z");
+  weekStart.setUTCDate(weekStart.getUTCDate() - 6);
   const query = new URLSearchParams(
     Object.entries(d.query)
       .filter(([, v]) => v !== undefined)
@@ -67,7 +71,23 @@ export function ReportsScreen({
           Back to reports
         </Link>
       ) : (
-        <Form action="/reports" className={styles.filters}>
+        <FilterForm
+          action="/reports"
+          keep={["report"]}
+          className={styles.filters}
+          datePresets={[
+            {
+              label: "Last 7 days",
+              from: weekStart.toISOString().slice(0, 10),
+              to: today,
+            },
+            {
+              label: "Month to date",
+              from: today.slice(0, 7) + "-01",
+              to: today,
+            },
+          ]}
+        >
           <input
             type="hidden"
             name="organizationId"
@@ -105,16 +125,23 @@ export function ReportsScreen({
             <input
               type="date"
               name="from"
+              max={today}
               required
               defaultValue={d.query.from}
             />
           </label>
           <label>
             Through
-            <input type="date" name="to" required defaultValue={d.query.to} />
+            <input
+              type="date"
+              name="to"
+              max={today}
+              required
+              defaultValue={d.query.to}
+            />
           </label>
           <button className="primary">Apply filters</button>
-        </Form>
+        </FilterForm>
       )}
       <section className="panel">
         <SectionTitle
@@ -216,7 +243,12 @@ export function ReportsScreen({
       </section>
     </div>
   );
-  if (print) return <main className={styles.print}>{content}</main>;
+  if (print)
+    return (
+      <main id="main-content" tabIndex={-1} className={styles.print}>
+        {content}
+      </main>
+    );
   return (
     <WorkspaceFrame
       organization={d.organization}

@@ -29,7 +29,7 @@ export default async function Workspace({
       )
         redirect("/admin");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>
             {error.code === "FORBIDDEN"
               ? "Access unavailable"

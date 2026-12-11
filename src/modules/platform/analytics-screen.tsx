@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { BrandMark } from "@/components/brand";
 import { SignOut } from "@/components/sign-out";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -27,7 +27,7 @@ export function GymAnalyticsScreen({ data }: { data: GymAnalytics }) {
         <span>Platform administration</span>
         <SignOut />
       </header>
-      <main className="platform-main gym-analytics">
+      <main id="main-content" tabIndex={-1} className="platform-main gym-analytics">
         <Link className="text-action" href="/admin">
           Back to gym directory
         </Link>
@@ -59,7 +59,7 @@ export function GymAnalyticsScreen({ data }: { data: GymAnalytics }) {
             payments.
           </p>
         ) : null}
-        <Form
+        <FilterForm
           action={"/admin/gyms/" + data.organization.id}
           className="analytics-filters"
         >
@@ -86,7 +86,7 @@ export function GymAnalyticsScreen({ data }: { data: GymAnalytics }) {
               name="from"
               aria-label="From"
               defaultValue={data.from}
-              max={data.to}
+              max={data.today}
               required
             />
           </label>
@@ -102,7 +102,7 @@ export function GymAnalyticsScreen({ data }: { data: GymAnalytics }) {
             />
           </label>
           <button type="submit">Update analytics</button>
-        </Form>
+        </FilterForm>
         <p className="analytics-caption">
           Dates use {data.organization.timeZone}. Period: {data.from} through{" "}
           {data.to}. Current-state metrics are measured today ({data.today}).

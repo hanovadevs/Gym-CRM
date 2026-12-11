@@ -256,6 +256,7 @@ test("compact phone and tablet workflows preserve scope, fit tables and keep nav
       for (const table of await page.locator(".table-scroll").all())
         expect(
           await table.evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `${route} table fits at ${width}px`,
         ).toBe(true);
       const bounds = await nav.boundingBox();
       expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(845);
@@ -276,7 +277,9 @@ test("compact phone and tablet workflows preserve scope, fit tables and keep nav
         expect(
           await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth),
         ).toBe(true);
-        await drawer.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+        await drawer.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
         const header = drawer.locator(":scope > header");
         const headerBounds = await header.boundingBox();
         const dialogBounds = await drawer.boundingBox();
@@ -285,14 +288,48 @@ test("compact phone and tablet workflows preserve scope, fit tables and keep nav
         expect(headerBounds!.y + headerBounds!.height).toBeLessThanOrEqual(
           dialogBounds!.y + dialogBounds!.height,
         );
-        await expect(header.getByRole("button", { name: "Close drawer" })).toBeVisible();
-        expect(await drawer.locator('input:not([type="checkbox"])').first().evaluate(
-          (el) => parseFloat(getComputedStyle(el).fontSize),
-        )).toBeGreaterThanOrEqual(16);
+        await expect(
+          header.getByRole("button", { name: "Close drawer" }),
+        ).toBeVisible();
+        expect(
+          await drawer
+            .locator('input:not([type="checkbox"])')
+            .first()
+            .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+        ).toBeGreaterThanOrEqual(16);
         await page.keyboard.press("Escape");
         await expect(drawer).toHaveCount(0);
       }
     }
   }
   expect(errors).toEqual([]);
+});
+test("workspace jump supports keyboard access and scoped navigation", async ({
+  page,
+}) => {
+  await session(page);
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Find a section" });
+  const search = dialog.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("unlikely missing section");
+  await expect(dialog.getByRole("status")).toHaveText(/No matching sections/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Find a section" }),
+  ).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.getByRole("button", { name: "Find a section" }).click();
+  await search.fill("trials");
+  await expect(dialog.getByRole("link", { name: "Enquiries" })).toBeVisible();
+  await search.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Enquiries & trials" }),
+  ).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("organizationId")).toBe(f.orgA);
+  await expect(dialog).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 });

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { useState } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
 import { Drawer, Table, Pill } from "@/components/ui/primitives";
@@ -63,7 +63,7 @@ export function TrainersScreen({ initial }: { initial: TrainingDirectory }) {
           title="Trainer directory"
           help="Profiles are separate from staff sign-in accounts. Inactive trainers stay in history; resolve upcoming sessions before deactivating them. Trainer accounts can view only their own linked profile."
         />
-        <Form action="/trainers" className="trainer-filters">
+        <FilterForm action="/trainers" className="trainer-filters">
           <input
             type="hidden"
             name="organizationId"
@@ -90,7 +90,7 @@ export function TrainersScreen({ initial }: { initial: TrainingDirectory }) {
             </select>
           </label>
           <button type="submit">Search</button>
-        </Form>
+        </FilterForm>
         <Table caption="Gym trainers">
           <thead>
             <tr>

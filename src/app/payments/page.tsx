@@ -27,7 +27,7 @@ export default async function InvoicesPage({
     if (e instanceof AccessError || e instanceof BusinessError) {
       if (e.code === "UNAUTHENTICATED") redirect("/sign-in");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>
             {e.code === "VALIDATION_ERROR"
               ? "Check your invoice filters"

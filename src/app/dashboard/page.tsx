@@ -19,7 +19,7 @@ export default async function Dashboard({
       if (error.code === "UNAUTHENTICATED") redirect("/sign-in");
       if (error.code === "FORBIDDEN") redirect("/workspace");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>Dashboard unavailable</h1>
           <p>{error.message}</p>
           <Link href="/workspace">Return to workspace</Link>

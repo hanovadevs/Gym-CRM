@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { feeStatus } from "./billing-labels";
 import { exactMoney } from "@/modules/billing/format";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { useState } from "react";
 import { BrandMark } from "@/components/brand";
 import { SignOut } from "@/components/sign-out";
@@ -88,7 +88,7 @@ export function PlatformScreen({ initial }: { initial: PlatformData }) {
             <span>Workspace administration</span>
           </section>
         </aside>
-        <main className="platform-main">
+        <main id="main-content" tabIndex={-1} className="platform-main">
           <section className="page-heading">
             <div>
               <p className="eyebrow">{data.userName}</p>
@@ -146,7 +146,7 @@ export function PlatformScreen({ initial }: { initial: PlatformData }) {
               title="Gym workspaces"
               help="Each gym has isolated members, billing and staff. Suspending a gym blocks staff access while retaining its records. Platform access is granted separately from gym ownership."
             />
-            <Form action="/admin" className="platform-search">
+            <FilterForm action="/admin" className="platform-search">
               <label className="field">
                 Find a gym
                 <input
@@ -157,12 +157,7 @@ export function PlatformScreen({ initial }: { initial: PlatformData }) {
                 />
               </label>
               <button type="submit">Search</button>
-              {data.search ? (
-                <Link href="/admin" className="text-action">
-                  Clear
-                </Link>
-              ) : null}
-            </Form>
+            </FilterForm>
             <Table caption="Gym directory">
               <thead>
                 <tr>

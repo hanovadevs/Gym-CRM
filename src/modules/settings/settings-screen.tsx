@@ -1,5 +1,6 @@
 "use client";
 import { ResponsiveTable } from "@/components/responsive-tables";
+import { WorkspaceJump } from "@/components/workspace-jump";
 import Link from "next/link";
 import { useState } from "react";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -200,9 +201,12 @@ export function SettingsScreen({ initial }: { initial: SettingsData }) {
           <Link href={"/workspace?organizationId=" + data.organizationId}>
             Back to workspace
           </Link>
-          <SignOut />
+          <div className="workspace-topbar-actions">
+            <WorkspaceJump organizationId={data.organizationId} canManageFees={data.canManageStaff} canManageSettings canReadBilling />
+            <SignOut />
+          </div>
         </header>
-        <main className="settings-main">
+        <main id="main-content" tabIndex={-1} className="settings-main">
           <div className="page-heading">
             <div>
               <h1>Settings</h1>

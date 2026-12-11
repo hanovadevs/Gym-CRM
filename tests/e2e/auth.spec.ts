@@ -129,7 +129,9 @@ for (const width of [390, 768, 1280, 1440])
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/sign-in");
     await page.getByLabel("Login email").fill("");
-    await page.getByRole("button", { name: "Show", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Show password", exact: true })
+      .click();
     await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
       "type",
       "text",

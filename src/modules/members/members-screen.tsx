@@ -25,6 +25,7 @@ export function MembersScreen({ initial }: { initial: Directory }) {
   const [data, setData] = useState(initial),
     [query, setQuery] = useState(initial.query),
     [search, setSearch] = useState(initial.query.q),
+    [composing, setComposing] = useState(false),
     [listError, setListError] = useState(""),
     [notice, setNotice] = useState(""),
     [nextMemberId, setNextMemberId] = useState(""),
@@ -37,6 +38,7 @@ export function MembersScreen({ initial }: { initial: Directory }) {
     JSON.stringify({ query: initial.query, revision: 0 }),
   );
   useEffect(() => {
+    if (composing) return;
     const timer = setTimeout(
       () =>
         setQuery((q) =>
@@ -45,7 +47,7 @@ export function MembersScreen({ initial }: { initial: Directory }) {
       300,
     );
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, composing]);
   useEffect(() => {
     // Both initial Strict Mode effect setups already have the server data.
     // An unnecessary hydration fetch can rewrite history during a profile link transition.
@@ -89,6 +91,25 @@ export function MembersScreen({ initial }: { initial: Directory }) {
       });
     return () => controller.abort();
   }, [query, revision]);
+  const updating = loading || search.trim() !== data.query.q;
+  const filtered = Boolean(
+    query.branchId ||
+    query.q ||
+    search ||
+    query.sort !== "name" ||
+    query.status !== "registered",
+  );
+  function resetFilters() {
+    setSearch("");
+    setQuery((current) => ({
+      ...current,
+      q: "",
+      branchId: undefined,
+      sort: "name",
+      status: "registered",
+      page: 1,
+    }));
+  }
   const locked =
     !hydrated ||
     loading ||
@@ -164,17 +185,17 @@ export function MembersScreen({ initial }: { initial: Directory }) {
           Add member
         </button>
       </div>
-      <p className="member-count">
-        {loading
-          ? "Loading this view…"
+      <p className="member-count" aria-live="polite">
+        {updating
+          ? "Updating member results…"
           : listError
             ? "Directory unavailable"
             : `${data.total} ${data.total === 1 ? "member" : "members"} in this view`}
       </p>
-      <section className="members-directory" aria-busy={loading}>
+      <section className="members-directory" aria-busy={updating}>
         <SectionTitle
           title="Member directory"
-          help="Search by name, member code, phone or email within your permitted branches. Registration alone does not mean an active membership or gym access. Open a profile to enroll, renew or manage membership history. Payment collection is upcoming."
+          help="Search by name, member code, phone or email within your permitted branches. Registration alone does not mean an active membership or gym access. Open a profile to enroll, renew or manage membership history. Open Payments to review invoices and collections."
         />
         <div className="member-filters">
           <label className="field directory-search">
@@ -186,6 +207,18 @@ export function MembersScreen({ initial }: { initial: Directory }) {
               value={search}
               disabled={saving || Boolean(editor) || reloadRequired}
               onChange={(e) => setSearch(e.target.value)}
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={() => setComposing(false)}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Enter") {
+                  setQuery((current) => ({
+                    ...current,
+                    q: search.trim(),
+                    page: 1,
+                  }));
+                }
+              }}
             />
           </label>
           {data.branches.length > 1 ? (
@@ -261,6 +294,17 @@ export function MembersScreen({ initial }: { initial: Directory }) {
             Reload directory
           </button>
         </div>
+        {filtered ? (
+          <div className="filter-feedback member-filter-feedback">
+            <button
+              type="button"
+              disabled={saving || Boolean(editor) || reloadRequired}
+              onClick={resetFilters}
+            >
+              Reset member filters
+            </button>
+          </div>
+        ) : null}
         {notice ? (
           <p className="form-message" role="status">
             {notice}

@@ -178,6 +178,8 @@ export function PlansScreen({ initial }: { initial: Catalog }) {
       </div>
       <form
         className="plan-filters"
+        aria-label="Filters"
+        aria-busy={busy}
         onSubmit={(e) => {
           e.preventDefault();
           load({ ...data.query, q, page: 1 });
@@ -186,6 +188,7 @@ export function PlansScreen({ initial }: { initial: Catalog }) {
         <label>
           Search plans
           <input
+            type="search"
             value={q}
             maxLength={100}
             placeholder="Plan name or code"

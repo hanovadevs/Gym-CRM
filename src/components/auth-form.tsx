@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { BrandMark } from "./brand";
@@ -13,6 +13,8 @@ export function AuthForm({
   mode?: "sign-in" | "forgot" | "reset";
 }) {
   const router = useRouter();
+  const passwordId = useId();
+  const passwordHint = useId();
   const [pending, setPending] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
@@ -41,7 +43,7 @@ export function AuthForm({
           </span>
           Mojym
         </Link>
-        <h1>A better day at the gym starts here.</h1>
+        <p className="auth-story-title">Gym management in one workspace</p>
         <p>Members, payments and daily operations, in one calm workspace.</p>
         {mode === "sign-in" && (
           <nav className={styles.actions} aria-label="New to Mojym">
@@ -50,8 +52,9 @@ export function AuthForm({
           </nav>
         )}
       </aside>
-      <main className="auth-main">
+      <main id="main-content" tabIndex={-1} className="auth-main">
         <form
+          aria-busy={pending}
           onSubmit={async (event) => {
             event.preventDefault();
             if (pending || retrySeconds > 0) return;
@@ -140,11 +143,13 @@ export function AuthForm({
             }
           }}
         >
-          <h2 className="auth-title">{title}</h2>
+          <h1 className="auth-title">{title}</h1>
           <p className="auth-subtitle">
             {mode === "sign-in"
               ? "Use your gym login ID or staff email."
-              : "Recovery links go to the real owner email, or to your own staff email."}
+              : mode === "forgot"
+                ? "Recovery links go to the real owner email or your staff email."
+                : "Choose a password with at least 12 characters."}
           </p>
           <SectionTitle
             title="Account access"
@@ -182,7 +187,9 @@ export function AuthForm({
               {mode === "reset" ? "New password" : "Password"}
               <span className="password-field">
                 <input
+                  id={passwordId}
                   name="password"
+                  aria-describedby={mode === "reset" ? passwordHint : undefined}
                   aria-label={mode === "reset" ? "New password" : "Password"}
                   type={visible ? "text" : "password"}
                   autoComplete={
@@ -195,11 +202,18 @@ export function AuthForm({
                 <button
                   type="button"
                   aria-pressed={visible}
+                  aria-controls={passwordId}
+                  aria-label={visible ? "Hide password" : "Show password"}
                   onClick={() => setVisible(!visible)}
                 >
                   {visible ? "Hide" : "Show"}
                 </button>
               </span>
+              {mode === "reset" ? (
+                <small id={passwordHint}>
+                  A password manager can generate and save your new password.
+                </small>
+              ) : null}
             </label>
           ) : null}
           {mode === "sign-in" ? (

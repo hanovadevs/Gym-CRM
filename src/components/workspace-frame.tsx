@@ -1,3 +1,4 @@
+import { WorkspaceJump } from "@/components/workspace-jump";
 import Link from "next/link";
 import { SignOut } from "./sign-out";
 import { AppSidebar } from "./app-sidebar";
@@ -49,9 +50,25 @@ export function WorkspaceFrame({
       <div className="settings-content">
         <header className="settings-topbar">
           <Link href={"/workspace" + org}>{organization.name}</Link>
-          <SignOut />
+          <div className="workspace-topbar-actions">
+            <WorkspaceJump
+              organizationId={organization.id}
+              canManageFees={canManageFees}
+              canManageSettings={canManageSettings}
+              canManageMembers={canManageMembers}
+              canReadPlans={canReadPlans}
+              canReadBilling={canReadBilling}
+            />
+            <SignOut />
+          </div>
         </header>
-        <main className="settings-main members-main">{children}</main>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="settings-main members-main"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

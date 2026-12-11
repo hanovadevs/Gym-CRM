@@ -436,12 +436,12 @@ test("theme applies across existing screens with square controls and glass fallb
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   await cdp.detach();
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
   await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
     "type",
     "text",
   );
-  await page.getByRole("button", { name: "Hide", exact: true }).click();
+  await page.getByRole("button", { name: "Hide password", exact: true }).click();
   await page.screenshot({
     path: ".local/payment-evidence/theme-sign-in-390.png",
     fullPage: true,

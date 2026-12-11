@@ -1,5 +1,5 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import Link from "next/link";
 import { useState } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -138,7 +138,7 @@ export function EnquiriesScreen({ initial }: { initial: EnquiriesData }) {
         {error && (
           <p role="alert">{error} Reload successfully before another change.</p>
         )}
-        <Form action="/enquiries" className={styles.filters}>
+        <FilterForm action="/enquiries" keep={["view"]} className={styles.filters}>
           <input
             type="hidden"
             name="organizationId"
@@ -185,7 +185,7 @@ export function EnquiriesScreen({ initial }: { initial: EnquiriesData }) {
             </select>
           </label>
           <button>Apply filters</button>
-        </Form>
+        </FilterForm>
         <section className="panel">
           <SectionTitle
             title="Enquiry pipeline"

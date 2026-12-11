@@ -52,7 +52,7 @@ export function PlatformBillingScreen({
         <span>Platform administration</span>
         <SignOut />
       </header>
-      <main className="platform-main gym-analytics platform-fees">
+      <main id="main-content" tabIndex={-1} className="platform-main gym-analytics platform-fees">
         <Link className="text-action" href="/admin">
           Back to gym directory
         </Link>

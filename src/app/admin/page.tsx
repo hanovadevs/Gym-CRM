@@ -19,7 +19,7 @@ export default async function Page({
     if (error instanceof AccessError) {
       if (error.code === "UNAUTHENTICATED") redirect("/sign-in");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>Platform access unavailable</h1>
           <p>
             This account does not have an active platform administrator grant.

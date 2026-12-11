@@ -118,6 +118,16 @@ test("registration reviews details, persists after reload and matches responsive
     page.getByText("No members registered yet", { exact: true }),
   ).toBeVisible();
   const d = await form(page, "Sara Ahmed", "0300 1234567");
+  const phone = d.getByLabel("Phone", { exact: true });
+  await phone.fill("123");
+  await d
+    .getByRole("button", { name: "Review registration", exact: true })
+    .click();
+  await expect(phone).toHaveAttribute("aria-invalid", "true");
+  await expect(phone).toBeFocused();
+  await expect(d.getByRole("alert")).toContainText("7–15 digits");
+  await phone.fill("0300 1234567");
+  await expect(phone).not.toHaveAttribute("aria-invalid", "true");
   await d.getByLabel("Joining date").fill("2026-11-01");
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.screenshot({ path: "test-results/member-registration-390.png" });

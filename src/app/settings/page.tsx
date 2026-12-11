@@ -19,7 +19,7 @@ export default async function SettingsPage({
     if (error instanceof AccessError || error instanceof BusinessError) {
       if (error.code === "UNAUTHENTICATED") redirect("/sign-in");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>
             {error.code === "VALIDATION_ERROR"
               ? "Check your settings selection"

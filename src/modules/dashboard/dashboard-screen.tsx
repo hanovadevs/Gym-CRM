@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -56,7 +56,7 @@ export function DashboardScreen({ data }: { data: DashboardData }) {
           {refreshing ? "Refreshing..." : "Refresh overview"}
         </button>
       </section>
-      <Form action="/dashboard" className="dashboard-filters">
+      <FilterForm action="/dashboard" className="dashboard-filters">
         <input
           type="hidden"
           name="organizationId"
@@ -81,7 +81,7 @@ export function DashboardScreen({ data }: { data: DashboardData }) {
         <p>
           {date(data.today)} / {data.organization.timeZone}
         </p>
-      </Form>
+      </FilterForm>
       <div className="dashboard-metrics" aria-busy={refreshing}>
         {data.operational ? (
           <>
@@ -162,26 +162,33 @@ export function DashboardScreen({ data }: { data: DashboardData }) {
               help="Successful visit openings by local calendar day over the last seven days, including today. Counts reconcile to attendance history for this branch scope."
             />
             <p className="dashboard-caption">Last seven days / visits</p>
-            <ol
-              className="dashboard-chart"
-              aria-label="Daily check-ins for the last seven days"
-            >
-              {data.operational.week.map((d) => (
-                <li key={d.day}>
-                  <span>{d.visits}</span>
-                  <div className="dashboard-bar-space" aria-hidden="true">
-                    <div
-                      className="dashboard-bar"
-                      style={{ height: `${(d.visits / max) * 100}%` }}
-                    />
-                  </div>
-                  <span>
-                    <span className="sr-only">{date(d.day)}: </span>
-                    {date(d.day, true)}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            {max === 1 &&
+            data.operational.week.every((day) => day.visits === 0) ? (
+              <p className="dashboard-activity-empty">
+                No check-ins in this branch scope over the last seven days.
+              </p>
+            ) : (
+              <ol
+                className="dashboard-chart"
+                aria-label="Daily check-ins for the last seven days"
+              >
+                {data.operational.week.map((d) => (
+                  <li key={d.day}>
+                    <span>{d.visits}</span>
+                    <div className="dashboard-bar-space" aria-hidden="true">
+                      <div
+                        className="dashboard-bar"
+                        style={{ height: `${(d.visits / max) * 100}%` }}
+                      />
+                    </div>
+                    <span>
+                      <span className="sr-only">{date(d.day)}: </span>
+                      {date(d.day, true)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         ) : null}
         <section className="panel">

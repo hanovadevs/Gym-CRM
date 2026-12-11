@@ -25,7 +25,7 @@ export default async function ReceiptPage({
     if (e instanceof AccessError || e instanceof BusinessError) {
       if (e.code === "UNAUTHENTICATED") redirect("/sign-in");
       return (
-        <main className="setup access-state">
+        <main id="main-content" tabIndex={-1} className="setup access-state">
           <h1>Receipt unavailable</h1>
           <p>{e.message}</p>
           <Link href="/workspace" className="text-action">

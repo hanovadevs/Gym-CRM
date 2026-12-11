@@ -75,6 +75,24 @@ test("reports filter, export and full print preview remain scoped and responsive
   await page.getByLabel("Report", { exact: true }).selectOption("attendance");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/report=attendance/);
+  const through = page.getByLabel("Through", { exact: true });
+  const lastDay = await through.inputValue();
+  const previousDay = new Date(lastDay + "T12:00:00Z");
+  previousDay.setUTCDate(previousDay.getUTCDate() - 1);
+  await page.getByLabel("From", { exact: true }).fill(lastDay);
+  await through.fill(previousDay.toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByLabel("Through", { exact: true })).toBeFocused();
+  expect(
+    await page
+      .getByLabel("Through", { exact: true })
+      .evaluate((node: HTMLInputElement) => node.validity.customError),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Last 7 days" }).click();
+  await expect(page).toHaveURL(/report=attendance.*from=/);
+  await page.getByRole("link", { name: "Reset filters" }).click();
+  await expect(page).toHaveURL(/report=attendance$/);
+
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("link", { name: "Download CSV" }).click(),

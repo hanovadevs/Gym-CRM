@@ -1,5 +1,5 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -182,7 +182,7 @@ export function AttendanceScreen({ initial }: { initial: AttendanceData }) {
           <p>Keep check-ins quick and access decisions clear.</p>
         </div>
       </section>
-      <Form action="/attendance" className="attendance-filters">
+      <FilterForm action="/attendance" className="attendance-filters">
         <input
           type="hidden"
           name="organizationId"
@@ -222,7 +222,7 @@ export function AttendanceScreen({ initial }: { initial: AttendanceData }) {
         <button type="submit" disabled={pending || !!retry}>
           Apply filters
         </button>
-      </Form>
+      </FilterForm>
       <div className="invoice-summary">
         <section className="panel">
           <SectionTitle

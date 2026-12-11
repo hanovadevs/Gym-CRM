@@ -18,7 +18,7 @@ export default async function EnquiriesPage({
     if (e instanceof AccessError || e instanceof BusinessError) {
       if (e.code === "UNAUTHENTICATED") redirect("/sign-in");
       return (
-        <main className="setup">
+        <main id="main-content" tabIndex={-1} className="setup">
           <h1>Enquiries unavailable</h1>
           <p>{e.message}</p>
           <Link href="/workspace">Return to workspace</Link>

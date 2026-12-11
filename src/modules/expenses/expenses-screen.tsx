@@ -1,5 +1,5 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -208,7 +208,7 @@ export function ExpensesScreen({ initial }: { initial: ExpensesData }) {
           </div>
           {tab === "ledger" ? (
             <>
-              <Form action="/expenses" className="expense-filters">
+              <FilterForm action="/expenses" className="expense-filters">
                 <input
                   type="hidden"
                   name="organizationId"
@@ -278,7 +278,7 @@ export function ExpensesScreen({ initial }: { initial: ExpensesData }) {
                 <button disabled={pending || !!retry} type="submit">
                   Apply filters
                 </button>
-              </Form>
+              </FilterForm>
               <section className="panel expense-ledger">
                 <SectionTitle
                   title="Expense history"

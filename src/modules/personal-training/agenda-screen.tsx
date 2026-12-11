@@ -1,5 +1,5 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -79,7 +79,7 @@ export function AgendaScreen({ initial }: { initial: Agenda }) {
           title={data.own ? "Your coaching agenda" : "Coaching agenda"}
           help="Assignments do not grant access. Personal sessions require an eligible PT membership for the entire session, an effective assignment and saved trainer availability. Trainer, room and member conflicts are checked when saving."
         />
-        <Form action="/training" className="class-filters">
+        <FilterForm action="/training" className="class-filters">
           <input
             type="hidden"
             name="organizationId"
@@ -128,7 +128,7 @@ export function AgendaScreen({ initial }: { initial: Agenda }) {
             <input name="q" defaultValue={data.query.q} maxLength={100} />
           </label>
           <button className="button secondary">Apply filters</button>
-        </Form>
+        </FilterForm>
         <div className="platform-heading-actions">
           <Link className="button secondary" href={"/trainers" + scope}>
             Trainer profiles

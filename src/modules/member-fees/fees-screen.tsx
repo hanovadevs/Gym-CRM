@@ -1,5 +1,5 @@
 "use client";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import Link from "next/link";
 import { useState } from "react";
 import { WorkspaceFrame } from "@/components/workspace-frame";
@@ -121,7 +121,7 @@ export function FeesScreen({ initial }: { initial: FeeSchedule }) {
           title="Fees & renewals"
           help="An invoice due is an actual unpaid issued balance. A renewal due is the next unissued subscription term, not debt. Saved term dates include freeze extensions and recorded renewals. Cancelled future renewals are excluded; financial history remains on the member profile."
         />
-        <Form action="/member-fees" className="class-filters">
+        <FilterForm action="/member-fees" className="class-filters">
           <input
             type="hidden"
             name="organizationId"
@@ -156,7 +156,7 @@ export function FeesScreen({ initial }: { initial: FeeSchedule }) {
             </select>
           </label>
           <button className="button secondary">Apply filters</button>
-        </Form>
+        </FilterForm>
         <div className="table-scroll">
           <ResponsiveTable aria-label="Member fee schedule">
             <thead>

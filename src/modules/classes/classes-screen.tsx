@@ -1,7 +1,7 @@
 "use client";
 import { shiftDate } from "./calendar";
 import { useState } from "react";
-import Form from "next/form";
+import { FilterForm } from "@/components/ui/filter-form";
 import Link from "next/link";
 import { WorkspaceFrame } from "@/components/workspace-frame";
 import { Drawer, Table, Pill } from "@/components/ui/primitives";
@@ -220,7 +220,7 @@ export function ClassesScreen({ initial }: { initial: ClassData }) {
               </Link>
             ))}
           </div>
-          <Form action="/classes" className="class-filters">
+          <FilterForm action="/classes" keep={["mode"]} className="class-filters">
             <input
               type="hidden"
               name="organizationId"
@@ -275,7 +275,7 @@ export function ClassesScreen({ initial }: { initial: ClassData }) {
               </select>
             </label>
             <button type="submit">Apply filters</button>
-          </Form>
+          </FilterForm>
           <nav className="pagination" aria-label="Calendar dates">
             <Link
               href={href({

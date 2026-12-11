@@ -7,12 +7,14 @@ export function Drawer({
   onClose,
   busy = false,
   className = "",
+  initialFocus,
 }: {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
   busy?: boolean;
   className?: string;
+  initialFocus?: React.RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -20,11 +22,12 @@ export function Drawer({
     const trigger = document.activeElement as HTMLElement;
     const dialog = ref.current;
     dialog?.showModal();
+    initialFocus?.current?.focus();
     return () => {
       dialog?.close();
-      trigger?.focus();
+      if (trigger?.isConnected) trigger.focus();
     };
-  }, []);
+  }, [initialFocus]);
   return (
     <dialog
       ref={ref}
@@ -42,6 +45,13 @@ export function Drawer({
           event.currentTarget.querySelectorAll<HTMLElement>(
             'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
           ),
+        ).filter(
+          (control) =>
+            control.tabIndex >= 0 &&
+            !control.matches(":disabled") &&
+            !control.closest("[inert], [hidden]") &&
+            control.getClientRects().length > 0 &&
+            getComputedStyle(control).visibility === "visible",
         );
         const first = controls[0];
         const last = controls.at(-1);
@@ -61,7 +71,12 @@ export function Drawer({
     >
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button onClick={onClose} aria-label="Close drawer" disabled={busy}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close drawer"
+          disabled={busy}
+        >
           Close
         </button>
       </header>

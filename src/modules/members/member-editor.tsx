@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Drawer } from "@/components/ui/primitives";
 import { SectionTitle } from "@/components/ui/section-title";
 import { amountInput, parseAmount, money } from "@/modules/plans/format";
@@ -61,6 +61,16 @@ export function MemberEditor({
     [ack, setAck] = useState(false),
     [duplicateReason, setDuplicateReason] = useState(""),
     [more, setMore] = useState(false);
+  const contactHelp = useId();
+  const fieldErrorId = useId();
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [fieldIssue, setFieldIssue] = useState("");
+  useEffect(() => {
+    if (step === "review") reviewHeading.current?.focus();
+    else nameInput.current?.focus();
+  }, [step]);
   function change(key: keyof typeof values, value: string) {
     setValues({ ...values, [key]: value });
     if (key === "homeBranchId") {
@@ -71,17 +81,21 @@ export function MemberEditor({
     setAck(false);
     setDuplicateReason("");
     setError("");
+    setFieldIssue("");
   }
   return (
     <Drawer
       title={record ? "Edit member" : "Add member"}
       onClose={onClose}
       busy={busy}
+      initialFocus={nameInput}
     >
       <form
+        ref={formRef}
         onSubmit={async (e) => {
           e.preventDefault();
           setError("");
+          setFieldIssue("");
           let monthlyFee;
           if (!record && includeFee) {
             try {
@@ -111,11 +125,18 @@ export function MemberEditor({
           };
           const parsed = (record ? updateMember : createMember).safeParse(body);
           if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            const name = String(issue.path[0] ?? "phone");
+            const field = formRef.current?.elements.namedItem(name);
+            if (field instanceof HTMLElement) {
+              setFieldIssue(name);
+              field.focus();
+            }
             setError(
               parsed.error.issues
                 .slice(0, 3)
                 .map((i) => i.message)
-                .join("; "),
+                .join(". "),
             );
             return;
           }
@@ -141,7 +162,12 @@ export function MemberEditor({
               <label className="field">
                 Full name
                 <input
+                  ref={nameInput}
                   name="name"
+                  aria-invalid={fieldIssue === "name" || undefined}
+                  aria-describedby={
+                    fieldIssue === "name" ? fieldErrorId : undefined
+                  }
                   required
                   maxLength={100}
                   value={values.name}
@@ -149,10 +175,21 @@ export function MemberEditor({
                   autoComplete="name"
                 />
               </label>
+              {fieldIssue === "name" && error ? (
+                <small className="field-issue" id={fieldErrorId} role="alert">
+                  {error}
+                </small>
+              ) : null}
               <label className="field">
                 Phone
                 <input
                   name="phone"
+                  aria-invalid={fieldIssue === "phone" || undefined}
+                  aria-describedby={
+                    fieldIssue === "phone"
+                      ? contactHelp + " " + fieldErrorId
+                      : contactHelp
+                  }
                   type="tel"
                   maxLength={40}
                   value={values.phone}
@@ -160,10 +197,21 @@ export function MemberEditor({
                   autoComplete="tel"
                 />
               </label>
+              {fieldIssue === "phone" && error ? (
+                <small className="field-issue" id={fieldErrorId} role="alert">
+                  {error}
+                </small>
+              ) : null}
               <label className="field">
                 Email
                 <input
                   name="email"
+                  aria-invalid={fieldIssue === "email" || undefined}
+                  aria-describedby={
+                    fieldIssue === "email"
+                      ? contactHelp + " " + fieldErrorId
+                      : contactHelp
+                  }
                   type="email"
                   maxLength={254}
                   value={values.email}
@@ -171,8 +219,13 @@ export function MemberEditor({
                   autoComplete="email"
                 />
               </label>
-              <p className="support">
-                Provide at least one usable contact method.
+              {fieldIssue === "email" && error ? (
+                <small className="field-issue" id={fieldErrorId} role="alert">
+                  {error}
+                </small>
+              ) : null}
+              <p className="support" id={contactHelp}>
+                Enter a phone number or email. A phone number needs 7–15 digits.
               </p>
               {data.branches.length > 1 ? (
                 <label className="field">
@@ -197,6 +250,10 @@ export function MemberEditor({
                 Joining date
                 <input
                   name="joinedOn"
+                  aria-invalid={fieldIssue === "joinedOn" || undefined}
+                  aria-describedby={
+                    fieldIssue === "joinedOn" ? fieldErrorId : undefined
+                  }
                   type="date"
                   required
                   min="1900-01-01"
@@ -205,6 +262,11 @@ export function MemberEditor({
                   onChange={(e) => change("joinedOn", e.target.value)}
                 />
               </label>
+              {fieldIssue === "joinedOn" && error ? (
+                <small className="field-issue" id={fieldErrorId} role="alert">
+                  {error}
+                </small>
+              ) : null}
               {!record && data.canSetMonthlyFee ? (
                 <section className="member-monthly-fee">
                   <SectionTitle
@@ -313,10 +375,13 @@ export function MemberEditor({
             </>
           ) : (
             <>
-              <SectionTitle
-                title="Review registration"
-                help="Review contact details and any agreed monthly subscription before saving. Payment is always a separate confirmed action."
-              />
+              <h3
+                className="drawer-review-title"
+                tabIndex={-1}
+                ref={reviewHeading}
+              >
+                Review registration
+              </h3>
               <dl className="registration-summary">
                 <dt>Name</dt>
                 <dd>{values.name}</dd>
@@ -361,7 +426,7 @@ export function MemberEditor({
               )}
             </>
           )}
-          {error ? (
+          {error && !fieldIssue ? (
             <p className="form-error" role="alert">
               {error}
             </p>
