@@ -8,7 +8,7 @@ Allowed: NOT_STARTED, IN_PROGRESS, BLOCKED, VERIFYING, DONE, DEFERRED. UI/server
 
 | ID | Module | Release | Dependencies | UI | Server/API | DB | QA | Overall | Next task |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M00 | Foundation & shell | A | None | DONE | DONE | N/A | DONE | DONE | UI-08 workspace search, shared filter patterns, keyboard and form feedback, compact mobile rows and updated Silver & Midnight hierarchy verified in isolated production. See UI-08 session evidence. |
+| M00 | Foundation & shell | A | None | DONE | DONE | N/A | DONE | DONE | UI-08 shared hierarchy, scoped keyword navigation, filters, accessible form/drawer controls and compact rows verified. Live 21 routes x4 widths PASS on 951e285. |
 | M01 | Identity, org isolation & roles | A | M00 + DB-01/02 | DONE | DONE | DONE | DONE | DONE | Local SMTP verified; deployment operations in REL-01 |
 | M02 | Settings & staff | A | M01 | DONE | DONE | DONE | DONE | DONE | Saved activation/grace/debt and receipt policies exercised in real consumers; release operations separate |
 | M03 | Members & profiles | A | M01 + M02 | DONE | DONE | DONE | DONE | DONE | Connected membership/payment/visit history, QR, actual archival admission denial and retained history verified |

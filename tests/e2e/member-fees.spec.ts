@@ -269,7 +269,9 @@ test("monthly fee registration, retained rate, owner reminders and compact sched
   await page
     .getByRole("button", { name: "Send today's summary", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Mail server accepted");
+  await expect(
+    page.getByRole("table", { name: "Owner reminder delivery history" }),
+  ).toContainText("Mail server accepted");
   const jobs = (
     await admin.query(
       "select id,status,attempts,recipient_email from gym.fee_reminder_deliveries where organization_id=$1",
